@@ -1,3 +1,3 @@
 module github.com/genkiroid/cert
 
-go 1.20
+go 1.26

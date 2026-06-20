@@ -7,12 +7,11 @@ import (
 	"crypto/x509/pkix"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"net"
 	"net/url"
 	"os"
-	"path/filepath"
 	"strings"
+	"sync"
 	"text/template"
 	"time"
 )
@@ -57,12 +56,7 @@ func SetUserTempl(templ string) error {
 		return nil
 	}
 
-	path, err := filepath.Abs(templ)
-	if err != nil {
-		return err
-	}
-
-	content, err := ioutil.ReadFile(path)
+	content, err := os.ReadFile(templ)
 	if err != nil {
 		if !os.IsNotExist(err) {
 			return err
@@ -120,12 +114,11 @@ func cipherSuite() ([]uint16, error) {
 		return nil, nil
 	}
 
-	var cs []uint16
-	cs = []uint16{cipherSuites[CipherSuite]}
-	if cs[0] == 0 {
+	cs, ok := cipherSuites[CipherSuite]
+	if !ok {
 		return nil, fmt.Errorf("%s is unsupported cipher suite or tls1.3 cipher suite", CipherSuite)
 	}
-	return cs, nil
+	return []uint16{cs}, nil
 }
 
 func tlsVersion() uint16 {
@@ -219,7 +212,7 @@ func (c *Cert) CertChain() []*x509.Certificate {
 
 type Certs []*Cert
 
-var tokens = make(chan struct{}, 128)
+const maxConcurrentRequests = 128
 
 func validate(s []string) error {
 	if len(s) < 1 {
@@ -233,25 +226,19 @@ func NewCerts(s []string) (Certs, error) {
 		return nil, err
 	}
 
-	type indexer struct {
-		index int
-		cert  *Cert
-	}
-
-	ch := make(chan *indexer)
-	for i, d := range s {
-		go func(i int, d string) {
-			tokens <- struct{}{}
-			ch <- &indexer{i, NewCert(d)}
-			<-tokens
-		}(i, d)
-	}
-
+	sem := make(chan struct{}, maxConcurrentRequests)
 	certs := make(Certs, len(s))
-	for range s {
-		i := <-ch
-		certs[i.index] = i.cert
+
+	var wg sync.WaitGroup
+	for i, d := range s {
+		wg.Go(func() {
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			certs[i] = NewCert(d)
+		})
 	}
+	wg.Wait()
+
 	return certs, nil
 }
 
