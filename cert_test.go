@@ -128,7 +128,7 @@ func TestNewCert(t *testing.T) {
 		t.Errorf(`unexpected Cert.CommonName %q, want %q`, c.CommonName, "example.com")
 	}
 	if len(c.SANs) != 2 {
-		t.Errorf(`unexpected Cert.SANs length %q, want %q`, len(c.SANs), 2)
+		t.Errorf(`unexpected Cert.SANs length %d, want %d`, len(c.SANs), 2)
 	}
 	if c.SANs[0] != "example.com" {
 		t.Errorf(`unexpected Cert.SANs[0] %q, want %q`, c.SANs[0], "example.com")
@@ -267,7 +267,7 @@ func TestCertChain(t *testing.T) {
 	}
 
 	if len(expectedChain) != len(certChain) {
-		t.Errorf(`unexpected length %q, want %q`, len(certChain), len(expectedChain))
+		t.Errorf(`unexpected length %d, want %d`, len(certChain), len(expectedChain))
 	}
 
 	if certChain[0].Issuer.CommonName != "CA for test" {
