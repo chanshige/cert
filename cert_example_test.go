@@ -12,7 +12,7 @@ func ExampleCerts_String() {
 	// DomainName: example.com
 	// IP:         127.0.0.1
 	// Port:       443
-	// Issuer:     CA for test
+	// Issuer:     CA for test [Test CA]
 	// NotBefore:  2017-01-01 00:00:00 +0000 UTC
 	// NotAfter:   2018-01-01 00:00:00 +0000 UTC
 	// CommonName: example.com
@@ -27,7 +27,7 @@ func ExampleCerts_Markdown() {
 	// Output:
 	// DomainName | IP | Port | Issuer | NotBefore | NotAfter | CN | SANs | Error
 	// --- | --- | --- | --- | --- | --- | --- | --- | ---
-	// example.com | 127.0.0.1 | 443 | CA for test | 2017-01-01 00:00:00 +0000 UTC | 2018-01-01 00:00:00 +0000 UTC | example.com | example.com<br/>www.example.com<br/> |
+	// example.com | 127.0.0.1 | 443 | CA for test [Test CA] | 2017-01-01 00:00:00 +0000 UTC | 2018-01-01 00:00:00 +0000 UTC | example.com | example.com<br/>www.example.com<br/> |
 }
 
 func ExampleCerts_JSON() {
@@ -35,5 +35,5 @@ func ExampleCerts_JSON() {
 
 	fmt.Printf("%s", certs.JSON())
 	// Output:
-	// [{"domainName":"example.com","ip":"127.0.0.1","port":"443","issuer":"CA for test","commonName":"example.com","sans":["example.com","www.example.com"],"notBefore":"2017-01-01 00:00:00 +0000 UTC","notAfter":"2018-01-01 00:00:00 +0000 UTC","error":""}]
+	// [{"domainName":"example.com","ip":"127.0.0.1","port":"443","issuer":"CA for test [Test CA]","commonName":"example.com","sans":["example.com","www.example.com"],"notBefore":"2017-01-01 00:00:00 +0000 UTC","notAfter":"2018-01-01 00:00:00 +0000 UTC","error":""}]
 }

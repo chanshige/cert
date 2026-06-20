@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/tls"
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
@@ -122,7 +123,7 @@ func cipherSuite() ([]uint16, error) {
 	var cs []uint16
 	cs = []uint16{cipherSuites[CipherSuite]}
 	if cs[0] == 0 {
-		return nil, fmt.Errorf("%s is unsupported cipher suite or tls1.3 cipher suite.", CipherSuite)
+		return nil, fmt.Errorf("%s is unsupported cipher suite or tls1.3 cipher suite", CipherSuite)
 	}
 	return cs, nil
 }
@@ -133,6 +134,21 @@ func tlsVersion() uint16 {
 	}
 	// Currently TLS 1.3
 	return 0
+}
+
+func issuerString(name pkix.Name) string {
+	commonName := strings.TrimSpace(name.CommonName)
+	organizations := name.Organization
+	organization := strings.TrimSpace(strings.Join(organizations, ", "))
+
+	if commonName != "" && organization != "" {
+		return fmt.Sprintf("%s [%s]", commonName, organization)
+	}
+
+	return pkix.Name{
+		CommonName:   commonName,
+		Organization: organizations,
+	}.String()
 }
 
 var serverCert = func(host, port string) ([]*x509.Certificate, string, error) {
@@ -183,7 +199,7 @@ func NewCert(hostport string) *Cert {
 		DomainName: host,
 		IP:         ip,
 		Port:       port,
-		Issuer:     cert.Issuer.CommonName,
+		Issuer:     issuerString(cert.Issuer),
 		CommonName: cert.Subject.CommonName,
 		SANs:       cert.DNSNames,
 		NotBefore:  cert.NotBefore.In(loc).String(),

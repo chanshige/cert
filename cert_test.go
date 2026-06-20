@@ -10,12 +10,20 @@ import (
 	"time"
 )
 
+const (
+	testIssuer         = "CA for test [Test CA]"
+	testIssuerDN       = "CN=CA for test,O=Test CA,C=JP"
+	testParentIssuerDN = "CN=parent of CA for test,O=Parent Test CA,C=JP"
+)
+
 func stubCert() {
 	serverCert = func(host, port string) ([]*x509.Certificate, string, error) {
 		return []*x509.Certificate{
 			{
 				Issuer: pkix.Name{
-					CommonName: "CA for test",
+					Country:      []string{"JP"},
+					Organization: []string{"Test CA"},
+					CommonName:   "CA for test",
 				},
 				Subject: pkix.Name{
 					CommonName: host,
@@ -26,7 +34,9 @@ func stubCert() {
 			},
 			{
 				Issuer: pkix.Name{
-					CommonName: "parent of CA for test",
+					Country:      []string{"JP"},
+					Organization: []string{"Parent Test CA"},
+					CommonName:   "parent of CA for test",
 				},
 				Subject: pkix.Name{
 					CommonName: host,
@@ -111,8 +121,8 @@ func TestNewCert(t *testing.T) {
 	if c.IP != "127.0.0.1" {
 		t.Errorf(`unexpected Cert.IP %q, want %q`, c.IP, "127.0.0.1")
 	}
-	if c.Issuer != "CA for test" {
-		t.Errorf(`unexpected Cert.Issuer %q, want %q`, c.Issuer, "CA for test")
+	if c.Issuer != testIssuer {
+		t.Errorf(`unexpected Cert.Issuer %q, want %q`, c.Issuer, testIssuer)
 	}
 	if c.CommonName != "example.com" {
 		t.Errorf(`unexpected Cert.CommonName %q, want %q`, c.CommonName, "example.com")
@@ -154,7 +164,7 @@ func TestCertsAsString(t *testing.T) {
 	expected := fmt.Sprintf(`DomainName: example.com
 IP:         127.0.0.1
 Port:       443
-Issuer:     CA for test
+Issuer:     %s
 NotBefore:  %s
 NotAfter:   %s
 CommonName: example.com
@@ -162,7 +172,7 @@ SANs:       [example.com www.example.com]
 Error:      
 
 
-`, origCert.NotBefore.String(), origCert.NotAfter.String())
+`, testIssuer, origCert.NotBefore.String(), origCert.NotAfter.String())
 
 	certs, _ := NewCerts([]string{"example.com"})
 
@@ -177,9 +187,9 @@ func TestCertsAsMarkdown(t *testing.T) {
 
 	expected := fmt.Sprintf(`DomainName | IP | Port | Issuer | NotBefore | NotAfter | CN | SANs | Error
 --- | --- | --- | --- | --- | --- | --- | --- | ---
-example.com | 127.0.0.1 | 443 | CA for test | %s | %s | example.com | example.com<br/>www.example.com<br/> | 
+example.com | 127.0.0.1 | 443 | %s | %s | %s | example.com | example.com<br/>www.example.com<br/> | 
 
-`, origCert.NotBefore.String(), origCert.NotAfter.String())
+`, testIssuer, origCert.NotBefore.String(), origCert.NotAfter.String())
 
 	certs, _ := NewCerts([]string{"example.com"})
 
@@ -192,7 +202,7 @@ func TestCertsAsJSON(t *testing.T) {
 	certChain, _, _ := serverCert("example.com", defaultPort)
 	origCert := certChain[0]
 
-	expected := fmt.Sprintf("[{\"domainName\":\"example.com\",\"ip\":\"127.0.0.1\",\"port\":\"443\",\"issuer\":\"CA for test\",\"commonName\":\"example.com\",\"sans\":[\"example.com\",\"www.example.com\"],\"notBefore\":%q,\"notAfter\":%q,\"error\":\"\"}]", origCert.NotBefore.String(), origCert.NotAfter.String())
+	expected := fmt.Sprintf("[{\"domainName\":\"example.com\",\"ip\":\"127.0.0.1\",\"port\":\"443\",\"issuer\":\"%s\",\"commonName\":\"example.com\",\"sans\":[\"example.com\",\"www.example.com\"],\"notBefore\":%q,\"notAfter\":%q,\"error\":\"\"}]", testIssuer, origCert.NotBefore.String(), origCert.NotAfter.String())
 
 	certs, _ := NewCerts([]string{"example.com"})
 
@@ -217,7 +227,7 @@ func TestCertsEscapeStarInSANs(t *testing.T) {
 
 func TestSetUserTempl(t *testing.T) {
 	_ = SetUserTempl("{{range .}}Issuer: {{.Issuer}}{{end}}")
-	expected := "Issuer: CA for test"
+	expected := "Issuer: " + testIssuer
 
 	certs, _ := NewCerts([]string{"example.com"})
 
@@ -263,9 +273,15 @@ func TestCertChain(t *testing.T) {
 	if certChain[0].Issuer.CommonName != "CA for test" {
 		t.Errorf(`unexpected issuer common name %q, want %q`, certChain[0].Issuer.CommonName, "CA for test")
 	}
+	if certChain[0].Issuer.String() != testIssuerDN {
+		t.Errorf(`unexpected issuer DN %q, want %q`, certChain[0].Issuer.String(), testIssuerDN)
+	}
 
 	if certChain[1].Issuer.CommonName != "parent of CA for test" {
 		t.Errorf(`unexpected issuer common name %q, want %q`, certChain[1].Issuer.CommonName, "parent of CA for test")
+	}
+	if certChain[1].Issuer.String() != testParentIssuerDN {
+		t.Errorf(`unexpected issuer DN %q, want %q`, certChain[1].Issuer.String(), testParentIssuerDN)
 	}
 }
 
@@ -278,7 +294,7 @@ func TestCipherSuite(t *testing.T) {
 
 func TestCipherSuiteError(t *testing.T) {
 	CipherSuite = "UNSUPPORTED_CIPHER_SUITE"
-	want := "UNSUPPORTED_CIPHER_SUITE is unsupported cipher suite or tls1.3 cipher suite."
+	want := "UNSUPPORTED_CIPHER_SUITE is unsupported cipher suite or tls1.3 cipher suite"
 
 	if _, err := cipherSuite(); err == nil {
 		t.Error(`unexpected nil, want error`)
@@ -305,6 +321,50 @@ func TestTlsVersion(t *testing.T) {
 		got := want{v}
 		if got != test.want {
 			t.Errorf("tlsVersion() = %v, want %v", got, test.want)
+		}
+	}
+}
+
+func TestIssuerString(t *testing.T) {
+	tests := []struct {
+		name pkix.Name
+		want string
+	}{
+		{
+			name: pkix.Name{
+				CommonName:   "CA for test",
+				Organization: []string{"Test CA"},
+			},
+			want: "CA for test [Test CA]",
+		},
+		{
+			name: pkix.Name{
+				CommonName:   "CA for test",
+				Organization: []string{"Test CA", "Parent CA"},
+			},
+			want: "CA for test [Test CA, Parent CA]",
+		},
+		{
+			name: pkix.Name{
+				CommonName: "CA for test",
+			},
+			want: "CN=CA for test",
+		},
+		{
+			name: pkix.Name{
+				Organization: []string{"Test CA"},
+			},
+			want: "O=Test CA",
+		},
+		{
+			name: pkix.Name{},
+			want: "",
+		},
+	}
+
+	for _, test := range tests {
+		if got := issuerString(test.name); got != test.want {
+			t.Errorf("issuerString(%v) = %q, want %q", test.name, got, test.want)
 		}
 	}
 }

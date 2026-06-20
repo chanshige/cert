@@ -31,7 +31,7 @@ $ cert github.com google.co.jp
 DomainName: github.com
 IP:         192.30.255.113
 Port:       443
-Issuer:     DigiCert SHA2 Extended Validation Server CA
+Issuer:     DigiCert SHA2 Extended Validation Server CA [DigiCert Inc]
 NotBefore:  2016-03-10 09:00:00 +0900 JST
 NotAfter:   2018-05-17 21:00:00 +0900 JST
 CommonName: github.com
@@ -41,7 +41,7 @@ Error:
 DomainName: google.co.jp
 IP:         216.58.196.227
 Port:       443
-Issuer:     Google Internet Authority G3
+Issuer:     Google Internet Authority G3 [Google Trust Services]
 NotBefore:  2017-10-17 19:59:51 +0900 JST
 NotAfter:   2018-01-09 19:00:00 +0900 JST
 CommonName: *.google.co.jp
@@ -58,7 +58,7 @@ $ cert github.com google.co.jp:443 imap.gmail.com:993
 DomainName: github.com
 IP:         192.30.255.113
 Port:       443
-Issuer:     DigiCert SHA2 Extended Validation Server CA
+Issuer:     DigiCert SHA2 Extended Validation Server CA [DigiCert Inc]
 NotBefore:  2016-03-10 09:00:00 +0900 JST
 NotAfter:   2018-05-17 21:00:00 +0900 JST
 CommonName: github.com
@@ -68,7 +68,7 @@ Error:
 DomainName: google.co.jp
 IP:         172.217.27.163
 Port:       443
-Issuer:     Google Internet Authority G3
+Issuer:     Google Internet Authority G3 [Google Trust Services]
 NotBefore:  2017-10-17 19:59:51 +0900 JST
 NotAfter:   2018-01-09 19:00:00 +0900 JST
 CommonName: *.google.co.jp
@@ -78,7 +78,7 @@ Error:
 DomainName: imap.gmail.com
 IP:         64.233.188.108
 Port:       993
-Issuer:     Google Internet Authority G2
+Issuer:     Google Internet Authority G2 [Google Inc]
 NotBefore:  2017-10-17 19:10:29 +0900 JST
 NotAfter:   2017-12-29 09:00:00 +0900 JST
 CommonName: imap.gmail.com
@@ -130,7 +130,7 @@ $ cert -f json github.com | jq .
     "DomainName": "github.com",
     "IP": "192.30.255.112",
     "Port": "443",
-    "Issuer": "DigiCert SHA2 Extended Validation Server CA",
+    "Issuer": "DigiCert SHA2 Extended Validation Server CA [DigiCert Inc]",
     "CommonName": "github.com",
     "SANs": [
       "github.com",
@@ -151,12 +151,12 @@ Use `cert -f md`.
 $ cert -f md github.com
 DomainName | IP | Port | Issuer | NotBefore | NotAfter | CN | SANs | Error
 --- | --- | --- | --- | --- | --- | --- | --- | ---
-github.com | 192.30.255.113 | 443 | DigiCert SHA2 Extended Validation Server CA | 2016-03-10 09:00:00 +0900 JST | 2018-05-17 21:00:00 +0900 JST | github.com | github.com<br/>www.github.com<br/> |
+github.com | 192.30.255.113 | 443 | DigiCert SHA2 Extended Validation Server CA [DigiCert Inc] | 2016-03-10 09:00:00 +0900 JST | 2018-05-17 21:00:00 +0900 JST | github.com | github.com<br/>www.github.com<br/> |
 ```
 
 DomainName | IP | Port | Issuer | NotBefore | NotAfter | CN | SANs | Error
 --- | --- | --- | --- | --- | --- | --- | --- | ---
-github.com | 192.30.255.113 | 443 | DigiCert SHA2 Extended Validation Server CA | 2016-03-10 09:00:00 +0900 JST | 2018-05-17 21:00:00 +0900 JST | github.com | github.com<br/>www.github.com<br/> |
+github.com | 192.30.255.113 | 443 | DigiCert SHA2 Extended Validation Server CA [DigiCert Inc] | 2016-03-10 09:00:00 +0900 JST | 2018-05-17 21:00:00 +0900 JST | github.com | github.com<br/>www.github.com<br/> |
 
 ### Specify output format by Go template
 
@@ -166,19 +166,19 @@ By direct string.
 
 ```sh
 $ cert -t "{{range .}}{{.Issuer}}{{end}}" github.com
-DigiCert SHA2 Extended Validation Server CA
+DigiCert SHA2 Extended Validation Server CA [DigiCert Inc]
 ```
 
 By template file.
 
 ```sh
 $ cat /tmp/cert_templ
-{{range .}}{{range .CertChain}}Issuer: {{.Issuer.CommonName}}
+{{range .}}{{range .CertChain}}Issuer: {{.Issuer}}
 {{end}}{{end}}
 $
 $ cert -t /tmp/cert_templ github.com
-Issuer: DigiCert SHA2 Extended Validation Server CA
-Issuer: DigiCert High Assurance EV Root CA
+Issuer: CN=DigiCert SHA2 Extended Validation Server CA,OU=www.digicert.com,O=DigiCert Inc,C=US
+Issuer: CN=DigiCert High Assurance EV Root CA,OU=www.digicert.com,O=DigiCert Inc,C=US
 
 ```
 
@@ -197,7 +197,7 @@ $ cert -cipher TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305 cloudflaressl.com
 DomainName: cloudflaressl.com
 IP:         104.20.47.142
 Port:       443
-Issuer:     COMODO RSA Domain Validation Secure Server CA 2
+Issuer:     COMODO RSA Domain Validation Secure Server CA 2 [COMODO CA Limited]
 NotBefore:  2019-08-23 09:00:00 +0900 JST
 NotAfter:   2020-03-01 08:59:59 +0900 JST
 CommonName: ssl509631.cloudflaressl.com
@@ -209,7 +209,7 @@ $ cert -cipher TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305 cloudflaressl.com
 DomainName: cloudflaressl.com
 IP:         104.20.48.142
 Port:       443
-Issuer:     COMODO ECC Domain Validation Secure Server CA 2
+Issuer:     COMODO ECC Domain Validation Secure Server CA 2 [COMODO CA Limited]
 NotBefore:  2019-08-23 09:00:00 +0900 JST
 NotAfter:   2020-03-01 08:59:59 +0900 JST
 CommonName: ssl509632.cloudflaressl.com
